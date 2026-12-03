@@ -50,7 +50,7 @@ def single_frame(i, optimisations: Union[optimize, List[optimize]], figure: Figu
     assert len(optimisations) >= 1, f"We need at least one optimisation to animate, but {len(optimisations)} given."
     # assert all functions to optimise have the same definition
 
-    plot_function(optimisations[0].function, angle=figure.angle, fig=figure.fig, ax_3d=figure.ax_3d, ax_2d=figure.ax_2d, contour_log_scale=figure.contour_log_scale, azimuth_3d=figure.azimuth_3d, zoom_factor=figure.zoom_factor)
+    plot_function(optimisations[0].function, angle=figure.angle, fig=figure.fig, ax_3d=figure.ax_3d, ax_2d=figure.ax_2d, contour_log_scale=figure.contour_log_scale, azimuth_3d=figure.azimuth_3d, zoom_factor=figure.zoom_factor, domain=figure.domain)
     
     diagnostic_rows = []
     for optimisation in optimisations:

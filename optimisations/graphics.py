@@ -122,8 +122,8 @@ def __log_contour_levels(zz, number_of_contour_lines=35):
     return contour_levels
 
 # %% ../01_graphics.ipynb #a3621532
-def plot_function_3d(function: Ifunction, ax=None, azimuth=45, angle=45, zoom_factor=0, show_projections=False, contour_log_scale=True):    
-    (x_min, x_max), (y_min, y_max) = zoom(*function.domain(), zoom_factor)
+def plot_function_3d(function: Ifunction, ax=None, azimuth=45, angle=45, zoom_factor=0, show_projections=False, contour_log_scale=True, domain=None):    
+    (x_min, x_max), (y_min, y_max) = zoom(*(function.domain() if domain is None else domain), zoom_factor)
 
     xx, yy, zz = contour(function, x_min, x_max, y_min, y_max)
 
@@ -143,6 +143,7 @@ def plot_function_3d(function: Ifunction, ax=None, azimuth=45, angle=45, zoom_fa
     ax.set_zlim(zz.min() - zz_floor_offset, zz.max())
 
     min_coordinates = function.min()
+    min_coordinates = min_coordinates[(min_coordinates[:, 0] >= x_min) & (min_coordinates[:, 0] <= x_max) & (min_coordinates[:, 1] >= y_min) & (min_coordinates[:, 1] <= y_max)]  # 3D axes don't clip, so drop minima outside the rendered domain
     ax.scatter3D(min_coordinates[:, 0], min_coordinates[:, 1], min_coordinates[:, 2], marker='.', color='black', s=120, alpha=1, zorder=1)
     
 
@@ -161,8 +162,8 @@ def plot_function_3d(function: Ifunction, ax=None, azimuth=45, angle=45, zoom_fa
     ax.view_init(azimuth, angle)
 
 # %% ../01_graphics.ipynb #eb44b11b
-def plot_function_2d(function: Ifunction, ax=None, angle=45, zoom_factor=0, contour_log_scale=True):
-    (x_min, x_max), (y_min, y_max) = zoom(*function.domain(), zoom_factor)
+def plot_function_2d(function: Ifunction, ax=None, angle=45, zoom_factor=0, contour_log_scale=True, domain=None):
+    (x_min, x_max), (y_min, y_max) = zoom(*(function.domain() if domain is None else domain), zoom_factor)
 
     xx, yy, zz = contour(function, x_min, x_max, y_min, y_max)
         
@@ -175,6 +176,7 @@ def plot_function_2d(function: Ifunction, ax=None, angle=45, zoom_factor=0, cont
     ax.contour(xx, yy, zz, levels=contour_levels, cmap='Spectral', norm=contour_color_normalisation, alpha=0.5)
     
     min_coords = function.min()
+    min_coords = min_coords[(min_coords[:, 0] >= x_min) & (min_coords[:, 0] <= x_max) & (min_coords[:, 1] >= y_min) & (min_coords[:, 1] <= y_max)]  # only mark minima inside the rendered domain
     
     _x, _y = rotate(min_coords[:, 0], min_coords[:, 1], angle=angle)
     
@@ -186,13 +188,13 @@ def plot_function_2d(function: Ifunction, ax=None, angle=45, zoom_factor=0, cont
     ax.set_ylim(yy.min(), yy.max())
 
 # %% ../01_graphics.ipynb #e3ae4e48
-def plot_function(function: Ifunction, angle=45, zoom_factor=0, azimuth_3d=30, fig=None, ax_2d=None, ax_3d=None, contour_log_scale=True):
+def plot_function(function: Ifunction, angle=45, zoom_factor=0, azimuth_3d=30, fig=None, ax_2d=None, ax_3d=None, contour_log_scale=True, domain=None):
     fig = plt.figure(figsize=(26, 10)) if fig is None else fig
     ax_3d = fig.add_subplot(1, 2, 1, projection='3d') if ax_3d is None else ax_3d
     ax_2d = fig.add_subplot(1, 2, 2) if ax_2d is None else ax_2d
 
-    plot_function_3d(function=function, ax=ax_3d, azimuth=azimuth_3d, angle=angle, zoom_factor=zoom_factor, contour_log_scale=contour_log_scale)
-    plot_function_2d(function=function, ax=ax_2d, angle=angle, zoom_factor=zoom_factor, contour_log_scale=contour_log_scale)
+    plot_function_3d(function=function, ax=ax_3d, azimuth=azimuth_3d, angle=angle, zoom_factor=zoom_factor, contour_log_scale=contour_log_scale, domain=domain)
+    plot_function_2d(function=function, ax=ax_2d, angle=angle, zoom_factor=zoom_factor, contour_log_scale=contour_log_scale, domain=domain)
 
     return fig, ax_3d, ax_2d
 

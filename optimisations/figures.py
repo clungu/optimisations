@@ -16,7 +16,7 @@ class Figure:
     """
     This is a wrapper class that binds all the elements of a plot
     """
-    def __init__(self, fig=None, ax_3d=None, ax_2d=None, angle=225, contour_log_scale=True, legend_location="upper right", azimuth_3d=30, zoom_factor=0, force_line_zorder=True, credits=None, function: Ifunction=None):
+    def __init__(self, fig=None, ax_3d=None, ax_2d=None, angle=225, contour_log_scale=True, legend_location="upper right", azimuth_3d=30, zoom_factor=0, force_line_zorder=True, credits=None, function: Ifunction=None, domain=None):
         self.fig = fig
         self.ax_3d = ax_3d
         self.ax_2d = ax_2d
@@ -28,9 +28,11 @@ class Figure:
         self.force_line_zorder = force_line_zorder
         self.credits = credits
         self.function = function
+        # ((x_min, x_max), (y_min, y_max)) to render instead of function.domain(); zoom_factor still applies on top
+        self.domain = domain
         
     def for_function(self, function: Ifunction):
         self.function = function
-        self.fig, self.ax_3d, self.ax_2d = plot_function(function, fig=self.fig, ax_3d=self.ax_3d, ax_2d=self.ax_2d, angle=self.angle, azimuth_3d=self.azimuth_3d, contour_log_scale=self.contour_log_scale, zoom_factor=self.zoom_factor)
+        self.fig, self.ax_3d, self.ax_2d = plot_function(function, fig=self.fig, ax_3d=self.ax_3d, ax_2d=self.ax_2d, angle=self.angle, azimuth_3d=self.azimuth_3d, contour_log_scale=self.contour_log_scale, zoom_factor=self.zoom_factor, domain=self.domain)
         self.fig.tight_layout()
         return self
